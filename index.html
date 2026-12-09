@@ -1064,28 +1064,6 @@
 
 <body>
 
-  <!-- Squiggly wobble for the NLP slide. Three things here are load-bearing
-       for performance, because feTurbulence is per-pixel Perlin noise and is
-       largely un-accelerated in WebKit (i.e. on the gallery Mac):
-
-         x/y/width/height  the default filter region is -10%/+120%, which
-                           inflates the filtered area by ~44%. The largest
-                           displacement below is 2.5px, so 1% of the slide is
-                           already more margin than the wobble can use.
-         numOctaves="1"    halves the turbulence cost. Loses the finest grain
-                           of the noise, which this effect never showed at
-                           2.5px of displacement anyway.
-         color-interpolation-filters="sRGB"
-                           skips SVG's default round trip through linearRGB —
-                           two full-surface conversions per pass, for a
-                           displacement map that doesn't care about
-                           colourimetry. It does shift the turbulence values
-                           slightly, so `scale` is the knob if the wobble now
-                           reads too strong.
-
-       These are applied to .story-slide-2 as a whole rather than to each
-       piece of text inside it, so a hover is one filter pass instead of
-       nineteen. -->
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <filter id="nlp-squiggly-0" x="-1%" y="-1%" width="102%" height="102%" color-interpolation-filters="sRGB">
@@ -1705,40 +1683,7 @@
           <p id="credit-elements">Elements Of This World (2022) Adult Woman Back and Shoulders. Flickr / Wikimedia Commons. Available at: <a href="https://commons.wikimedia.org/wiki/File:Adult_Woman_Back_and_Shoulders.jpg" target="_blank" rel="noopener">https://commons.wikimedia.org/wiki/File:Adult_Woman_Back_and_Shoulders.jpg</a> (Accessed: 9 September 2026). License: <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>.</p>
           <p id="credit-gnome">GNOME Project (n.d.) Gnome-system [Icon]. Wikimedia Commons. Available at: <a href="https://commons.wikimedia.org/wiki/File:Gnome-system.png" target="_blank" rel="noopener">https://commons.wikimedia.org/wiki/File:Gnome-system.png</a> (Accessed: 28 July 2026). License: <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener">GNU General Public License v2 or later</a>.</p>
           <p>All other images and all audio recordings are the author's own.</p>
-          <!-- TODO before submission / exhibition: image provenance.
-               Triaged from embedded EXIF/XMP metadata. Author's own device
-               signature is samsung Galaxy S25, firmware S931BXXS5AYG2, and the
-               author's editing tool is Adobe Photoshop 27.1 (Windows).
-
-               NEEDS ATTRIBUTION - metadata proves this is not the author's:
-                 images/icons/grave.png    PENTAX K10D, GIMP 2.6.8,
-                                           shot 2012-06-06, i.e. fourteen years
-                                           before this project. Downloaded photo.
-
-               CONFIRMED AUTHOR'S OWN (device metadata matches):
-                 images/buglife/squash.png     Galaxy S25, shot 2026-08-16
-                 images/west.jpg               samsung
-                 images/house/                 samsung / S931BXXS5AYG2
-                 images/northlondon.jpg        Photoshop 27.1
-                 images/warren03.jpg           Photoshop 27.1
-                 images/icons/puter.png        Photoshop 27.1 (probable)
-
-               STILL UNKNOWN - carry Adobe XMP but no creator tool, so they
-               passed through Adobe software without identifying an author:
-                 images/icons/bed.png, body.png, killbill2.png, try.png
-                 images/buglife/shoe.png
-                 CHECK killbill2.png specifically - if it is a film still from
-                 Kill Bill there is no free licence available for it.
-
-               STILL UNKNOWN - no metadata at all:
-                 images/icons/warning2.png, folder.svg
-                 images/buglife/cimexil9.jpeg  last of the cimexil family; the other
-                                               three were Terzi, Marlatt and Wunderli
-                 images/bright.jpg, noiseflrs.jpg, noiseflrs-2560.jpg
-                 images/working.gif         3000x4000, phone aspect ratio, probably own
-
-               If any are Wikimedia Commons, each file page carries its own licence.
-               Amend the "All other images" line above once this is settled. -->
+          
 
           <h3>Software and Typefaces</h3>
           <p>jdan (2017) 98.css [CSS library]. MIT License. Available at: <a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">https://github.com/jdan/98.css</a></p>
@@ -1869,27 +1814,13 @@
   <script>
     const IDLE_TIMEOUT_MS = 3 * 60 * 1000;
 
-    // current value of 1rem in px — the single UI scale set by the
-    // clamp() on `html` in the stylesheet. Read live so it stays correct
-    // when the window is moved to a different-sized display.
+    
     const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 
     const bootScreen = document.getElementById('boot-screen');
     const desktop = document.getElementById('desktop');
     const frame = document.getElementById('screen-frame');
 
-    // UI click sound.
-    //
-    // Web Audio is the fast path: the mp3 is decoded once into an
-    // AudioBuffer and each click fires a throwaway BufferSource, which
-    // starts within a buffer quantum. HTMLAudioElement.play() has to spin up
-    // the element's own pipeline and seek back to 0, and on macOS that alone
-    // is tens of milliseconds of audible lag.
-    //
-    // The fallback matters: decoding needs fetch(), which Chrome blocks on
-    // file:// URLs. Opened straight off disk the piece silently keeps the old
-    // element pool, so serve it over the local server to get the low-latency
-    // path.
     const CLICK_VOLUME = 0.5;
     const CLICK_POOL_SIZE = 4;
 
@@ -1914,8 +1845,7 @@
     function primeClickSound() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { clickElementPool(); return; }
-      // An AudioContext may only be created suspended before a gesture, but
-      // decoding into a suspended context is fine.
+    
       audioCtx = new AC();
       clickGain = audioCtx.createGain();
       clickGain.gain.value = CLICK_VOLUME;
@@ -1929,10 +1859,7 @@
     }
     primeClickSound();
 
-    // Only things that actually do something get a click. Desktop icons are
-    // `ondblclick`, but they read as clickable so they count. Title bars are
-    // deliberately absent — a drag is one long mousedown, not a click — while
-    // the close/minimise buttons inside them match on `button`.
+  
     const CLICKABLE_SELECTOR = 'button, a[href], input, select, textarea, label, summary, .icon, [onclick]';
 
     function clickSoundTarget(e) {
@@ -2141,7 +2068,6 @@ function openFluidPoem() {
 }
 
 // Pause markers usable inside any typeText string: ~ = beat, ^ = long beat.
-// They are swallowed, not printed.
 const TYPE_BEATS = { '~': 900, '^': 2200 };
 
 function typeText(el, text, i = 0, onDone) {
@@ -2302,10 +2228,7 @@ function openParanoid() {
 
     let dragging = null, dragOffX = 0, dragOffY = 0;
 
-    // The frame is fixed-position and does not move during a gesture, so its
-    // rect is measured once per drag instead of on every mousemove. Reading
-    // it mid-move forces a synchronous layout, and doing that 60-120x a
-    // second is felt as lag in the drag itself.
+
     let frameRect = null;
     function captureFrameRect() {
       frameRect = frame.getBoundingClientRect();
@@ -2338,15 +2261,10 @@ function openParanoid() {
         dragging.style.right = 'auto';
       }
       if (resizing) {
-        // A resize grows the window from its fixed top-left corner, so the
-        // frame rect, the window's own origin and the rem size are all
-        // constant for the whole gesture and are captured in resizeStart.
-        // They used to be re-measured on every mousemove, three forced
-        // layout/style flushes per event.
+      
         const maxW = frameRect.left + frameRect.width - resizeOriginX - 8;
         const maxH = frameRect.top + frameRect.height - resizeOriginY - 8;
-        // floors track the UI scale, so a window can never be dragged
-        // smaller than its own chrome on a large display
+       
         const newW = Math.max(10 * resizeRem, Math.min(resizeStartW + (e.clientX - resizeStartX), maxW));
         const newH = Math.max(8 * resizeRem, Math.min(resizeStartH + (e.clientY - resizeStartY), maxH));
         resizing.style.width = newW + 'px';
@@ -2414,9 +2332,6 @@ function openParanoid() {
       document.getElementById('entry-window').classList.add('open');
     }
 
-    // Throttled: mousemove fires 60-120x a second and this used to tear down
-    // and rebuild the timer on every one of them. Against a 3 minute timeout,
-    // resolving to the nearest second is more than enough.
     const IDLE_RESET_THROTTLE_MS = 1000;
     let idleTimer = null;
     let lastIdleReset = 0;
@@ -2436,11 +2351,6 @@ function openParanoid() {
   </script>
 
   <script src="p5.js"></script>
-  <!-- Loaded with a per-load cache-bust. A plain src, or a hand-bumped ?v=N,
-       lets the browser serve a stale sketch after an edit — which looks
-       exactly like the resting texture silently failing to render, rather
-       than like a caching problem. Nothing runs after this, so appending the
-       tag is safe; p5.js above has already executed by this point. -->
   <script>
     (function () {
       const s = document.createElement('script');
